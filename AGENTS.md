@@ -1,4 +1,21 @@
-# AGENTS.md — aimux v3
+# aimux
+
+## Project records
+
+The public source builds without the private submodule. Maintainers with access
+can run `git submodule update --init -- .project` from the primary checkout,
+then `git -C .project switch main` and `git -C .project pull --ff-only`.
+Read `.project/AGENTS.md` for the nvmd-ai v2 product decisions, research and
+open tasks. The gitlink pins the onboarding snapshot. The private repository
+advances on its own `main` branch. Do not copy its contents into the public tree.
+
+Maintainers using the private tracker run `nvmd-ai-client task start <ID>` for
+new work and `nvmd-ai-client wt open <ID>` for resumed work. Keep the satellite
+in the primary checkout, not in the task worktree under `.work/wt/<ID>`.
+
+Public contributors can skip submodule initialization and the private tracker.
+Use [CONTRIBUTING.md](CONTRIBUTING.md), the public issue or PR, and the build
+and test commands below. Never post credentials or private records.
 
 ## Stack Configuration
 
@@ -20,13 +37,27 @@ aimux is an MCP server. After AIMUX-21 plus AIMUX-9 CR-006, the live MCP surface
 - `think` — caller-centered thinking harness (action: start/step/finalize)
 - 22 cognitive move tools (architecture_analysis, collaborative_reasoning, critical_thinking, debugging_approach, decision_framework, domain_modeling, experimental_loop, literature_review, mental_model, metacognitive_monitoring, peer_review, problem_decomposition, recursive_thinking, replication_analysis, research_synthesis, scientific_method, sequential_thinking, source_comparison, stochastic_algorithm, structured_argumentation, temporal_thinking, visual_reasoning)
 
-Pre-purge CLI-launching tools (exec, agent, agents, critique, investigate, consensus, debate, dialog, audit, workflow) — **REMOVED**. Pipeline v5 packages (`pkg/workflow/`, `pkg/dialogue/`, `pkg/swarm/`, `pkg/executor/`, `pkg/resolve/`, `pkg/driver/`, `pkg/routing/`, `loom/`) remain in-repo as dormant seams pending the next Layer 5 design. Pre-purge architecture frozen at branch `snapshot/v5.0.3-pre-cli-purge` and documented in `docs/architecture/cli-tools-current.md`.
+The old CLI-launching tools (exec, agent, agents, critique, investigate,
+consensus, debate, dialog, audit and workflow) are retired. This does not
+retire the Loom task store or the internal workflows behind curated recipes.
+See `docs/architecture/cli-tools-current.md` for the pre-purge design.
 
 ## Mission & Principles
 
-Canonical project constitution: `.agent/specs/constitution.md` (v5.0.0,
-ratified 2026-08-31). The specbook is repo-local and ignored; if it is absent
-in a fresh checkout, use this tracked summary for the rules below.
+The private project records preserve the constitution ratified on 2026-08-31
+and its source in the legacy specbook. Public checkouts use this summary.
+
+- `PUBLIC-CONTRACT` and `COMPILED-POLICY`: expose jobs and controls rather
+  than provider wrappers. Runtime configuration cannot bypass compiled policy.
+- `LOCAL-DAEMON`: one operator can share a local daemon across stdio clients.
+  Project and session scope protect attribution, not a hosted tenant boundary.
+- `ASYNC` and `LOOM-STATE`: distinguish job acceptance from completion. Loom
+  owns durable task state. Read-only resources project it without changing it.
+- `MULTI-LENS-REVIEW`: check structure, behavior and failure cases separately.
+  Tie findings and any gate decision to evidence.
+- `RESEARCH-HONESTY` and `SHIP-TRUTH`: identify the actual provider, source
+  scope, missing evidence and exact payload tested. Source proof is not an
+  installed result.
 
 aimux is a vertical-specialist autonomous agent: it executes a narrow set of
 high-value engineering tasks (think, prompt, code, review, research, spec) at a
@@ -45,7 +76,7 @@ prove a distinct model family participated or report a capability failure.
 
 ### Memory-First — NON-NEGOTIABLE
 
-**Before ANY destructive or non-trivial action, recall memory first.** Destructive includes — but is not limited to:
+**Before any destructive or non-trivial action, check the available project records first.** Destructive includes — but is not limited to:
 
 - Removing/replacing binaries (`aimux*.exe`, daemon swaps, hot-swaps)
 - Killing processes, restarting daemons, dropping sockets
@@ -56,10 +87,12 @@ prove a distinct model family participated or report a capability failure.
 - Replying to "how do I X" with a `Glob` of `scripts/` or a guess
 
 **Required check (in order):**
-1. `mcp__plugin_engram_engram__recall_memory(query: "...")` — project + global memories
-2. `~/.claude/projects/<project>/memory/MEMORY.md` index
-3. `.agent/specs/<feature>/` if a feature owns this area
-4. THEN consult code, scripts, web
+1. Recall project and global memory if a memory tool is available.
+2. Read the project memory index if present.
+3. With private access, check the owning v2 card and decisions, then any
+   referenced legacy evidence. Otherwise use this public summary, the issue
+   or PR, and the relevant documentation in `docs/`.
+4. Verify the current code, scripts and external sources before acting.
 
 **Why:** memory contains verified procedures with anti-patterns table. The filesystem (`scripts/`, comments, file names) shows EVERY attempt — including failed workarounds and dead paths. Memory shows what actually works. Reading filesystem first means picking the workaround over the standard.
 
@@ -70,7 +103,8 @@ If the memory protocol feels redundant: the redundancy is the safety. A memory h
 ### Temporary Scratch — Operator-Clearable
 
 - Treat `.agent/tmp/` as disposable scratch that the operator may remove at any time. Its disappearance may cancel current scratch work, but must not lose required data, corrupt durable state, or block later work.
-- Never place a Git repository, worktree, object store, durable result, required evidence, release receipt, or another resource's dependency in `.agent/tmp/`. Store managed checkouts under `.agent/worktrees/` and durable evidence at its existing `.agent/runs/` or `.agent/housekeeping/` owner.
+- Never place a Git repository, worktree, object store, durable result, required evidence, release receipt, or another resource's dependency in `.agent/tmp/`. Keep legacy records at their original paths.
+- Use `.work/tmp/` for new disposable scratch and `.work/runs/` for local evidence. Maintainers record internal findings in `.project/research/`. Public contributors can share a sanitized reproduction and check results in the public issue or PR.
 - A command using `.agent/tmp/` must be able to recreate its inputs or fail cleanly from durable state. Never require recovery of deleted TMP bytes.
 - The operator owns broad TMP cleanup. Do not delete or preserve the directory unless explicitly asked.
 - **Incident:** the v5.26.0 fresh-clone proof used an uncontrolled Git checkout under `.agent/tmp/` and became `FIXTURE_GROUP_BOUNDARY_UNKNOWN` even after its receipts were durable. Future release proof clones must use a registered non-TMP workspace.

@@ -1,4 +1,10 @@
 .agent/
+.project/
+.work/
+.omp/
+.env
+.env.*
+.mcp.json
 .git/
 *.exe
 cover.out

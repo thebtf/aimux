@@ -27,6 +27,9 @@ Thumbs.db
 .scannerwork/
 
 # Agent state and local tooling
+/.work/
+/.env
+/.env.local
 .agent/
 .serena/
 .engram-project

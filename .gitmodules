@@ -1,0 +1,5 @@
+[submodule "project"]
+	path = .project
+	url = https://github.com/thebtf/aimux-project.git
+	branch = main
+	ignore = all
